@@ -1,3 +1,6 @@
+from typing import List
+
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 from regex import search
 load_dotenv()
@@ -28,9 +31,21 @@ from langchain_tavily import TavilySearch
     
 #llm = ChatOpenAI()
 
+class Source(BaseModel):
+    """Schema for a Source used by Agent
+    """
+    url:str = Field(description="The URL of the source")
+    
+    
+class AgentResponse(BaseModel):
+    """Schema for the Agent response
+    """
+    answer:str = Field(description="The agent response with answer and sources")
+    sources:List[Source] = Field(default_factory=list, description="The list od sources used to genrate the answer")
+
 llm = ChatOllama(model="mistral", temperature=0.1)
 tools = [TavilySearch()]
-agent = create_agent(model=llm, tools=tools)
+agent = create_agent(model=llm, tools=tools, response_format=AgentResponse)
 
 
 def main():
